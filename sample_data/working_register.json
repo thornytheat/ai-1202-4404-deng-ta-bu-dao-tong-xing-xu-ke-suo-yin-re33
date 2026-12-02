@@ -1,0 +1,187 @@
+{
+  "catalog": {
+    "draft": "morning-register",
+    "expected_generation": 0,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "permit-north",
+        "title": "步道入场北坡",
+        "detail": "北坡入口有人数登记，超过风力限制改走服务亭。",
+        "source": "登记点1",
+        "district": "北区",
+        "category": "入口分区甲",
+        "partner": "compatible-primer",
+        "tags": [
+          "步道入场",
+          "海岸游径"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000000,
+        "closes": 2051193600,
+        "capacity": 5,
+        "wind_grade": 4.0,
+        "fallback": 40,
+        "quality": 0.92,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "permit-central",
+        "title": "步道入场观潮段",
+        "detail": "观潮段遇养护封闭后需等巡护员签发。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "入口分区乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "步道入场",
+          "海岸游径"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 2051193660,
+        "capacity": 7,
+        "wind_grade": 4.0,
+        "fallback": 40,
+        "quality": 0.83,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "permit-west",
+        "title": "步道入场背风入口",
+        "detail": "背风入口适用于短时巡护带队。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "入口分区甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "步道入场",
+          "海岸游径"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "wind_grade": 4.0,
+        "fallback": 40,
+        "quality": 0.76,
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "permit-training",
+        "title": "步道入场复检段",
+        "detail": "栏网正在检修，团队申请暂停。",
+        "source": "登记点4",
+        "district": "东区",
+        "category": "入口分区丙",
+        "partner": "specialty-layer",
+        "tags": [
+          "步道入场",
+          "海岸游径"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000036,
+        "closes": 2051193780,
+        "capacity": 2,
+        "wind_grade": 4.0,
+        "fallback": 40,
+        "quality": 0.42,
+        "flags": [
+          "ranger_inspection"
+        ]
+      }
+    ]
+  },
+  "publication": {
+    "draft": "morning-register",
+    "effective_at": 1780000000
+  },
+  "lexicon": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "entries": [
+      {
+        "source": "栈道通行",
+        "target": "步道入场",
+        "priority": 20
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "rules": []
+  },
+  "observations": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "rows": [
+      {
+        "identifier": "permit-north",
+        "field": "gust_kmh",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "km/h",
+        "value": 18.0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "permit-central",
+        "field": "gust_kmh",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 1,
+        "unit": "m/s",
+        "value": 8.888888889,
+        "origin": "registered"
+      },
+      {
+        "identifier": "permit-west",
+        "field": "gust_kmh",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "km/h",
+        "value": 42.0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "permit-training",
+        "field": "gust_kmh",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "km/h",
+        "value": 9.0,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "first-look",
+    "subject": "sample-reader",
+    "text": "栈道通行",
+    "at": 1780000400,
+    "amount": 2,
+    "wind_grade": 4.0,
+    "limit": 4
+  }
+}

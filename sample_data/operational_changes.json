@@ -1,0 +1,250 @@
+{
+  "catalog": {
+    "draft": "late-feed",
+    "expected_generation": 1,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "permit-new",
+        "title": "步道入场东侧服务亭",
+        "detail": "东侧服务亭发布临时单向通行入口。",
+        "source": "登记点5",
+        "district": "南区",
+        "category": "入口分区乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "步道入场",
+          "海岸游径"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000048,
+        "closes": 2051193840,
+        "capacity": 8,
+        "wind_grade": 4.0,
+        "fallback": 40,
+        "quality": 0.95,
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "identifier": "permit-training",
+        "operation": "withdraw",
+        "sequence": 2
+      },
+      {
+        "operation": "upsert",
+        "sequence": 0,
+        "identifier": "permit-west",
+        "title": "步道入场背风入口",
+        "detail": "背风入口适用于短时巡护带队。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "入口分区甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "步道入场",
+          "海岸游径"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "wind_grade": 4.0,
+        "fallback": 40,
+        "quality": 0.76,
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "permit-west",
+        "title": "步道入场背风入口",
+        "detail": "背风入口适用于短时巡护带队。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "入口分区甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "步道入场",
+          "海岸游径"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 8,
+        "wind_grade": 4.0,
+        "fallback": 40,
+        "quality": 0.76,
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "permit-west",
+        "title": "步道入场背风入口",
+        "detail": "背风入口适用于短时巡护带队。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "入口分区甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "步道入场",
+          "海岸游径"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 9,
+        "wind_grade": 4.0,
+        "fallback": 40,
+        "quality": 0.76,
+        "flags": [
+          "sheltered"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "permit-empty",
+        "title": "步道入场观潮段",
+        "detail": "观潮段遇养护封闭后需等巡护员签发。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "入口分区乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "步道入场",
+          "海岸游径"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 1780000000,
+        "capacity": 7,
+        "wind_grade": 4.0,
+        "fallback": 40,
+        "quality": 0.83,
+        "flags": []
+      }
+    ]
+  },
+  "publication": {
+    "draft": "late-feed",
+    "effective_at": 1780000600
+  },
+  "lexicon": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "entries": [
+      {
+        "source": "栈道通行",
+        "target": "",
+        "priority": 40
+      },
+      {
+        "source": "栈道通行",
+        "target": "步道入场",
+        "priority": 23
+      },
+      {
+        "source": "海岸游径",
+        "target": "步道入场",
+        "priority": 12
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rules": [
+      {
+        "kind": "suspend",
+        "selector": "identifier",
+        "subject": "permit-north",
+        "opens": 1780000600,
+        "closes": 2051193600,
+        "reason": "coastal_withdrawal"
+      }
+    ]
+  },
+  "observations": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rows": [
+      {
+        "identifier": "permit-new",
+        "field": "gust_kmh",
+        "sampled": 1780000590,
+        "received": 1780000615,
+        "schema": 2,
+        "unit": "km/h",
+        "value": 23,
+        "origin": "registered"
+      },
+      {
+        "identifier": "permit-central",
+        "field": "gust_kmh",
+        "sampled": 1780000598,
+        "received": 1780000623,
+        "schema": 4,
+        "unit": "m/s",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "permit-west",
+        "field": "gust_kmh",
+        "sampled": 1780000900,
+        "received": 1780000925,
+        "schema": 2,
+        "unit": "km/h",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "permit-west",
+        "field": "gust_kmh",
+        "sampled": 1780000612,
+        "received": 1780000608,
+        "schema": 2,
+        "unit": "km/h",
+        "value": 20,
+        "origin": "registered"
+      },
+      {
+        "identifier": "permit-west",
+        "field": "unmapped_metric",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "km/h",
+        "value": 1,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "after-feed",
+    "subject": "sample-reader",
+    "text": "栈道通行",
+    "at": 1780000680,
+    "amount": 2,
+    "wind_grade": 4.0,
+    "limit": 4
+  }
+}
