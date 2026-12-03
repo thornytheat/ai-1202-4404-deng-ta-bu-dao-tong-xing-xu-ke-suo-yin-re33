@@ -16,6 +16,7 @@
   "quantile_pct": 70,
   "half_life": 75,
   "event_horizon": 1800,
+  "pass_ttl": 1800,
   "actions": [
     "acknowledge"
   ],

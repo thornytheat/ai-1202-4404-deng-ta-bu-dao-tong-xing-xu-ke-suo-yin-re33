@@ -13,6 +13,7 @@
 | M5 特征兼容 | 按采样和到达双时点读取阵风公里时速，并提供明确的目录兜底。 | observations | `src/beaconpermit/gust_observations/contracts.py` `src/beaconpermit/gust_observations/history.py` `src/beaconpermit/gust_observations/service.py` | `tests/test_gust_observations.py` |
 | M6 业务裁决 | 按照目录、匹配证据和实测信号编排撤单回滚后仍安全开放的步道入口。 | permit | `src/beaconpermit/access_windows/contracts.py` `src/beaconpermit/access_windows/selection.py` `src/beaconpermit/access_windows/service.py` | `tests/test_access_windows.py` |
 | M7 签发和回读 | 生成撤单回滚后仍安全开放的步道入口的可追溯摘要，根据实时生效版本校验反馈与回读。 | receipt、feedback | `src/beaconpermit/entry_notice/contracts.py` `src/beaconpermit/entry_notice/audit.py` `src/beaconpermit/entry_notice/service.py` | `tests/test_entry_notice.py` |
+| M8 通行单与承诺范围 | 强风时从检索结果签出背风且有余位入口的通行单，单口装不下时由系统合并承诺范围。 | pass、pass/event | `src/beaconpermit/passage_permits/contracts.py` `src/beaconpermit/passage_permits/commitment.py` `src/beaconpermit/passage_permits/service.py` | `tests/test_passage_permits.py` |
 
 ## 边界与回归验证
 
@@ -28,5 +29,9 @@
 | TRAP-50 | 两个通道原始分数尺度不同 | 原始分值较大的路线盖过其他候选 | 按名次融合并用固定输入对账 | `src/beaconpermit/entrance_lookup/matching.py` | `tests/test_entrance_lookup.py::TestRecall::test_reciprocal_rank_resists_raw_score_scale` |
 | TRAP-53 | 无关的长查询和当前请求混跑 | 跨请求状态影响当前分数 | 每个查询用自己的词集合与上下文 | `src/beaconpermit/entrance_lookup/service.py` | `tests/test_entrance_lookup.py::TestRecall::test_prior_query_does_not_change_scores_for_current_request` |
 | TRAP-54 | 更新词典、目录或权限后继续使用旧回执 | 新版本仍返回旧候选或旧证据 | 为索引键和回执绑定上游版本 | `src/beaconpermit/entry_notice/audit.py` | `tests/test_entry_notice.py::TestReceipt::test_stale_receipt_rejected_even_on_repeat` |
+| TRAP-57 | 多队同时提交同一批入口 | 在途占位与新签人数之和超过承载量 | 单事务内核对占位后签发 | `src/beaconpermit/passage_permits/service.py` | `tests/test_passage_permits.py::TestPassagePermits::test_simultaneous_teams_never_exceed_capacity` |
+| TRAP-58 | 同一通行单重试 | 重试重复扣名额 | 按内容指纹回读原回执 | `src/beaconpermit/desk.py` | `tests/test_passage_permits.py::TestPassagePermits::test_same_pass_retry_does_not_deduct_twice` |
+| TRAP-61 | 核销记录晚于撤单或过期到达 | 迟到核销恢复原单、名额被放大 | 关闭后核销只记录 `late_verification` | `src/beaconpermit/passage_permits/service.py` | `tests/test_passage_permits.py::TestPassagePermits::test_late_verification_never_restores_a_closed_pass` |
+| TRAP-63 | 在途单逐一绑定单一口 | 零散名额一直派不出去 | 系统按推荐顺序合并承诺范围并在回执写明核销点 | `src/beaconpermit/passage_permits/commitment.py` | `tests/test_passage_permits.py::TestPassagePermits::test_pooled_commitment_when_no_single_entrance_fits` |
 
 版本、金额和数量均以响应中的来源数据复核。单候选倒排分数与解析式对账，放大一路分数后名次融合结果须保持稳定。

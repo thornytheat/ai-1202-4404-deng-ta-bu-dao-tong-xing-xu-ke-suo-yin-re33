@@ -1,4 +1,4 @@
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from time import time
 
 from .storage import PermitLedger, Problem, as_object, fingerprint, key, number, whole
@@ -11,7 +11,17 @@ from .gust_observations.service import GustObservationsObservations, freshness, 
 from .access_windows.service import AccessWindowsDeskDecision
 from .entry_notice.contracts import EntryNoticeBinding
 from .entry_notice.service import EntryNoticeReceipts
+from .passage_permits.contracts import PassagePermitDemand, PassagePermitEvent
+from .passage_permits.service import PassagePermitPasses
 
+
+@dataclass(frozen=True)
+class PipelineContext:
+    terms: object
+    results: object
+    clearance: object
+    selection: object
+    versions: dict
 
 
 class PermitDesk:
@@ -26,6 +36,7 @@ class PermitDesk:
         self.features = GustObservationsObservations(settings)
         self.decider = AccessWindowsDeskDecision(settings)
         self.receipts = EntryNoticeReceipts(settings)
+        self.passage = PassagePermitPasses(settings)
         self.experiments = None
         self.commands = {'stage': self.catalog.stage, 'publish': self.catalog.publish, 'restore': self.catalog.restore,
                          'lexicon': self.rewrite.update, 'restrictions': self.policies.update,
@@ -96,6 +107,12 @@ class PermitDesk:
         return coastal_registry_version, entrance_entries
 
     def execute(self, journal, ranger_principal, permit, seen, live, digest):
+        context = self.pipeline(journal, ranger_principal, permit, seen, live)
+        binding = EntryNoticeBinding(context.versions, live, context.results.context_key)
+        return self.receipts.write(journal, ranger_principal, permit, digest, context.terms, context.results,
+                                   context.clearance, context.selection, binding)
+
+    def pipeline(self, journal, ranger_principal, permit, seen, live):
         # One SQL snapshot covers every work stage, including the receipt at the end.
         instant = permit['at']
         actor_request = CoastalClosuresDemand.read(permit,ranger_principal)
@@ -110,8 +127,32 @@ class PermitDesk:
         clearance_signals, feature_map = self.features.at(journal,entrance_candidates,instant)
         versions.update(observations=clearance_signals)
         pass_selection = self.decide_live(journal, actor_request, permit, live, versions, seen, permit_terms, results, entrance_candidates, feature_map)
-        binding = EntryNoticeBinding(versions,live,results.context_key)
-        return self.receipts.write(journal,ranger_principal,permit,digest,permit_terms,results,clearance,pass_selection,binding)
+        return PipelineContext(permit_terms, results, clearance, pass_selection, versions)
+
+    def issue_pass(self, ranger, pass_form):
+        ranger = key(ranger, 'actor')
+        with self.ledger.transaction(writing=True) as coastal_registry_transaction:
+            now = self.clock()
+            demand = PassagePermitDemand.read(pass_form, self.settings, now)
+            existing = coastal_registry_transaction.pass_ticket(ranger, demand.pass_id)
+            if existing is not None:
+                if existing['request_digest'] != demand.digest():
+                    raise Problem('request_conflict', 'same pass_id with different parameters', 409)
+                return self.passage.replay(existing)
+            self.passage.settle(coastal_registry_transaction, now)
+            live = self._live(coastal_registry_transaction, now)
+            context = self.pipeline(coastal_registry_transaction, ranger, demand.permit(now), now, live)
+            return self.passage.issue(coastal_registry_transaction, ranger, demand, context, live, now)
+
+    def pass_event(self, ranger, pass_form):
+        ranger = key(ranger, 'actor')
+        with self.ledger.transaction(writing=True) as coastal_registry_transaction:
+            return self.passage.apply_event(coastal_registry_transaction, ranger, PassagePermitEvent.read(pass_form), self.clock())
+
+    def pass_status(self, ranger, pass_id):
+        ranger = key(ranger, 'actor')
+        with self.ledger.transaction(writing=True) as coastal_registry_transaction:
+            return self.passage.status(coastal_registry_transaction, ranger, key(pass_id, 'pass_id'), self.clock())
 
 
     def previous_turn(self, journal, reader, permit, now, versions):

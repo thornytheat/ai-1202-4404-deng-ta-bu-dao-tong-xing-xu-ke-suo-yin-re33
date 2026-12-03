@@ -40,7 +40,8 @@ class Service(ThreadingHTTPServer):
 
     def routes(self):
         base = ['GET /healthz', 'GET /routes', f'POST {ROOT_ROUTE}', f'GET {ROOT_ROUTE}/receipt?request_id=…',
-                f'POST {ROOT_ROUTE}/feedback', 'GET /api/admin/editions']
+                f'POST {ROOT_ROUTE}/feedback', f'POST {ROOT_ROUTE}/pass', f'POST {ROOT_ROUTE}/pass/event',
+                f'GET {ROOT_ROUTE}/pass?pass_id=…', 'GET /api/admin/editions']
         return base + [f'POST /api/admin/{name}' for name in self.desk.commands]
 
 
@@ -105,6 +106,16 @@ class JSONHandler(BaseHTTPRequestHandler):
                     return registry.search(self.payload(),principal)
                 case 'POST','feedback':
                     return registry.feedback(principal,self.payload())
+                case 'POST','pass':
+                    return registry.issue_pass(principal,self.payload())
+                case 'POST','pass/event':
+                    return registry.pass_event(principal,self.payload())
+                case 'GET','pass':
+                    query = parse_qs(parsed.query,strict_parsing=True,max_num_fields=8,keep_blank_values=True)
+                    ids = query.get('pass_id',())
+                    if len(ids) != 1:
+                        raise Problem('invalid_pass_id','pass id required',400)
+                    return registry.pass_status(principal,ids[0])
                 case 'GET','receipt':
                     query = parse_qs(parsed.query,strict_parsing=True,max_num_fields=8,keep_blank_values=True)
                     ids = query.get('request_id',())

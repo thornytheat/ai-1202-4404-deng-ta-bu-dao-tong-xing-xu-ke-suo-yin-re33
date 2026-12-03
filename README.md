@@ -27,6 +27,16 @@ python3 -m beaconpermit serve --seed
 
 `--input` 可以读取由 `working_register.json` 的 `query` 对象另存的请求。`load` 接收登记、签发、恢复、词典、限制和观测 JSON。
 
+## 通行单
+
+```sh
+python3 -m beaconpermit pass '栈道通行' --pass-id team-7 --party 13 --valid-for 900
+python3 -m beaconpermit pass-event event.json
+python3 -m beaconpermit pass-status team-7
+```
+
+`pass` 从检索结果签出通行单：强风时只承诺背风且有余位的入口，单口装不下时按推荐顺序合并承诺范围，回执的 `redeemable_at` 写明可核销入口。同一 `--pass-id` 重试不重复扣名额。`pass-event` 记录撤单、核销、离场（JSON 含 `event_id, pass_id, kind`），撤单或离场后余位可再派，迟到核销不恢复原单。
+
 ## Compose
 
 ```sh

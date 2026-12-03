@@ -84,6 +84,23 @@ CREATE TABLE IF NOT EXISTS actions (
     PRIMARY KEY(principal, action_id)
 );
 CREATE INDEX IF NOT EXISTS actions_item ON actions(item_id, kind, happened);
+CREATE TABLE IF NOT EXISTS passes (
+    principal TEXT NOT NULL, pass_id TEXT NOT NULL, request_digest TEXT NOT NULL,
+    party INTEGER NOT NULL, status TEXT NOT NULL, opened INTEGER NOT NULL,
+    valid_until INTEGER NOT NULL, closed INTEGER, close_reason TEXT, body TEXT NOT NULL,
+    PRIMARY KEY(principal, pass_id)
+);
+CREATE TABLE IF NOT EXISTS pass_holds (
+    principal TEXT NOT NULL, pass_id TEXT NOT NULL, entrance TEXT NOT NULL,
+    slots INTEGER NOT NULL, PRIMARY KEY(principal, pass_id, entrance)
+);
+CREATE TABLE IF NOT EXISTS pass_events (
+    principal TEXT NOT NULL, event_id TEXT NOT NULL, pass_id TEXT NOT NULL,
+    kind TEXT NOT NULL, signature TEXT NOT NULL, outcome TEXT NOT NULL,
+    happened INTEGER NOT NULL, extra TEXT NOT NULL,
+    PRIMARY KEY(principal, event_id)
+);
+CREATE INDEX IF NOT EXISTS pass_events_pass ON pass_events(principal, pass_id, happened);
 '''
 
 
@@ -195,3 +212,55 @@ class PermitJournal:
     def save_action(self, ranger_principal, action_id, request_id, item_id, kind, happened, extra):
         statement = 'INSERT INTO actions(extra,happened,kind,item_id,request_id,action_id,principal) VALUES (?,?,?,?,?,?,?)'
         self.sql.execute(statement,[encoded(extra),happened,kind,item_id,request_id,action_id,ranger_principal])
+
+    def pass_ticket(self, ranger_principal, pass_id):
+        statement = 'SELECT * FROM passes WHERE pass_id=:id AND principal=:reader'
+        content = self.sql.execute(statement,{'id':pass_id,'reader':ranger_principal}).fetchone()
+        return {field:content[field] for field in content.keys()} if content else None
+
+    def save_pass(self, ranger_principal, pass_id, digest, party, opened, valid_until, itinerary_result):
+        statement = '''INSERT INTO passes(principal,pass_id,request_digest,party,status,opened,valid_until,closed,close_reason,body)
+                       VALUES (?,?,?,?,?,?,?,?,?,?)'''
+        self.sql.execute(statement,[ranger_principal,pass_id,digest,party,'open',opened,valid_until,None,None,encoded(itinerary_result)])
+
+    def save_holds(self, ranger_principal, pass_id, portions):
+        self.sql.executemany('INSERT INTO pass_holds VALUES (?,?,?,?)',
+                             [(ranger_principal,pass_id,entrance,slots) for entrance,slots in portions])
+
+    def hold_totals(self):
+        statement = 'SELECT entrance, SUM(slots) AS total FROM pass_holds GROUP BY entrance'
+        return {entrance['entrance']:entrance['total'] for entrance in self.sql.execute(statement).fetchall()}
+
+    def holds_for(self, ranger_principal, pass_id):
+        statement = 'SELECT entrance,slots FROM pass_holds WHERE pass_id=:id AND principal=:reader ORDER BY entrance'
+        return {entrance['entrance']:entrance['slots']
+                for entrance in self.sql.execute(statement,{'id':pass_id,'reader':ranger_principal}).fetchall()}
+
+    def transition_pass(self, ranger_principal, pass_id, status, reason, when):
+        closed = when if status == 'closed' else None
+        statement = 'UPDATE passes SET status=?, closed=?, close_reason=? WHERE principal=? AND pass_id=?'
+        self.sql.execute(statement,[status,closed,reason,ranger_principal,pass_id])
+        if status == 'closed':
+            self.sql.execute('DELETE FROM pass_holds WHERE principal=? AND pass_id=?',[ranger_principal,pass_id])
+
+    def expire_passes(self, now):
+        statement = '''DELETE FROM pass_holds WHERE EXISTS (SELECT 1 FROM passes
+                       WHERE passes.principal=pass_holds.principal AND passes.pass_id=pass_holds.pass_id
+                       AND passes.status='open' AND passes.valid_until<?)'''
+        self.sql.execute(statement,[now])
+        self.sql.execute("UPDATE passes SET status='closed', closed=?, close_reason='expired' WHERE status='open' AND valid_until<?",
+                         [now,now])
+
+    def pass_event(self, ranger_principal, event_id):
+        statement = 'SELECT * FROM pass_events WHERE event_id=:id AND principal=:reader'
+        content = self.sql.execute(statement,{'id':event_id,'reader':ranger_principal}).fetchone()
+        return {field:content[field] for field in content.keys()} if content else None
+
+    def save_pass_event(self, ranger_principal, event_id, pass_id, kind, signature, outcome, happened, extra):
+        statement = 'INSERT INTO pass_events(principal,event_id,pass_id,kind,signature,outcome,happened,extra) VALUES (?,?,?,?,?,?,?,?)'
+        self.sql.execute(statement,[ranger_principal,event_id,pass_id,kind,signature,outcome,happened,encoded(extra)])
+
+    def pass_events_for(self, ranger_principal, pass_id):
+        statement = 'SELECT * FROM pass_events WHERE pass_id=:id AND principal=:reader ORDER BY happened,event_id'
+        return [{field:entrance[field] for field in entrance.keys()}
+                for entrance in self.sql.execute(statement,{'id':pass_id,'reader':ranger_principal}).fetchall()]

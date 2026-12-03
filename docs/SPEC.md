@@ -21,3 +21,11 @@
 ## 签发与反馈
 
 `trail_entrances` 是最终列表，`selection` 是给海岸巡护员的业务摘要。`rejected` 给出过滤原因汇总，未授权条目不参与候选统计。`binding` 记录目录、词典、限制和观测版本。上游换版后旧回执返回 `edition_changed`，客户端以新请求编号重新查询。反馈字段为 `request_id, action_id, kind, item_id, note`，同一 `action_id` 可安全重试。
+
+## 通行单
+
+`POST /api/permit/pass` 从检索结果里为小组签出通行单。请求字段为 `pass_id, subject, text, party, valid_for, at, limit, district, category, wind_grade, scope`。强风时只有背风（`sheltered`）且扣除在途占位后仍有余位的入口进入承诺范围。`pass_id` 在同一身份下唯一：相同参数重试回读原回执、不重复扣名额，参数不同返回 409。`party` 为小组人数，`valid_for` 为核销窗口秒数（默认 `pass_ttl`），回执的 `valid_until` 不超过承诺范围内入口的关闭时刻。
+
+签发在单个写事务内完成：任一入口的在途占位与新签人数之和不超过目录承载量，多队同时提交也不会超卖。单个入口装不下而几处余位合起来够用时，系统按推荐顺序合并承诺范围（回执 `commitment: pooled`），并在 `redeemable_at` 写明可在哪些入口核销、各承诺多少名额；能单口安置时承诺范围只有一处（`commitment: single`）。
+
+`POST /api/permit/pass/event` 记录 `cancel`（撤单）、`verify`（核销）、`depart`（离场），字段为 `event_id, pass_id, kind, note`，同一 `event_id` 可安全重试，内容不同返回 409。撤单与离场释放占位，余位可再派；`valid_until` 过后未核销的单按过期释放。核销只在单仍开放且未过核销窗口时生效（`entered`）；单已关闭（撤单、过期、离场）后迟到的核销记录记为 `late_verification`，不恢复原单。`GET /api/permit/pass?pass_id=…` 读取单的当前状态、在途占位与事件流水。
